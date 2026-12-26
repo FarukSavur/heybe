@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Birçok platformdan video ve ses indirici"
 license = "MIT"
+repository = "https://github.com/FarukSavur/heybe"
 rust-version = "1.92"
 
 [dependencies]

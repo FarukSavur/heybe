@@ -1,69 +1,111 @@
+<div align="center">
+
+<img src="simge/io.heybe.Heybe.svg" width="112" alt="Heybe icon">
+
 # Heybe
 
-Zorin OS ve diğer GNOME masaüstleri için video ve ses indirici. YouTube, Instagram, TikTok, X, Facebook ve [yt-dlp](https://github.com/yt-dlp/yt-dlp)'nin desteklediği diğer sitelerle çalışır. Rust ve GTK4 ile yazıldı. Arayüzü Türkçe ve İngilizcedir. *(English below.)*
+**Video and audio downloader for Zorin OS and other GNOME desktops.**
 
-![Heybe](docs/ekran.png)
+Paste a link, pick a quality, download. Built with Rust, GTK4 and libadwaita.
 
-## Özellikler
+English | [Türkçe](README.tr.md)
 
-- MP4 veya MKV video; bağlantıda bulunan bütün çözünürlükler ve yaklaşık boyutları
-- MP3 (128–320 kbps), M4A, Opus veya WAV ses; kapak resmi dosyaya eklenir (WAV dışında)
-- Birden çok bağlantı, oynatma listesi ve albüm; istediklerini seçersin
-- Kesit alma: yalnızca verdiğin aralık iner
-- Boyuta sığdırma: videoyu 10, 16, 25, 50 veya 100 MB sınırına küçültür
-- Altyazıyı videoya ekleme
-- YouTube'da videonun içindeki reklam bölümlerini çıkarma (SponsorBlock)
-- Durdurma, sürdürme, yeniden deneme; liste uygulama kapanınca da kalır
-- Panodaki bağlantıyı önerme ve sürükle bırak
+<img src="docs/ekran-en.png" width="640" alt="The Heybe window: a pasted link, the video's title and thumbnail, and the quality and format options">
 
-## Kurulum
+</div>
 
-Rust, `ffmpeg` ve GTK geliştirme paketleri gerekir:
+Works with YouTube, Instagram, TikTok, X, Facebook and the other sites supported
+by [yt-dlp](https://github.com/yt-dlp/yt-dlp). *Heybe* is Turkish for "saddlebag".
+
+## Features
+
+- **Video** as MP4 or MKV, in every resolution the link offers, with approximate sizes.
+- **Audio** as MP3 (128–320 kbps), M4A, Opus or WAV. Cover art is embedded, except in WAV.
+- **Several links, playlists and albums** at once. You choose which items to download.
+- **Clips**: downloads only the time range you give.
+- **Fit to size**: shrinks a video to 10, 16, 25, 50 or 100 MB for sharing.
+- **Subtitles** embedded in the video.
+- **Sponsor segments** inside YouTube videos can be removed (SponsorBlock).
+- **Pause, resume and retry**. The list survives a restart.
+- Suggests links from your clipboard and accepts drag and drop.
+- **Turkish and English** interface. It follows your system language, and you can
+  change it in Settings.
+
+## Requirements
+
+| | |
+|---|---|
+| Libraries | GTK 4.14 or newer, libadwaita 1.5 or newer |
+| Tools | `ffmpeg`, `curl` |
+| Build tools | Rust 1.92 or newer, a C compiler |
+| Processor | x86_64 or aarch64 |
+| Optional | Deno, Node.js or Bun, for YouTube's full list of resolutions |
+
+## Install
+
+1. Install the packages:
+
+   ```bash
+   sudo apt install git ffmpeg curl build-essential pkg-config libgtk-4-dev libadwaita-1-dev
+   ```
+
+2. Install Rust from [rustup.rs](https://rustup.rs) if you do not have it.
+
+3. Build and install Heybe. Do not use `sudo` here, it installs for your user only:
+
+   ```bash
+   git clone https://github.com/FarukSavur/heybe.git
+   cd heybe
+   ./kur.sh
+   ```
+
+Then open Heybe from the app menu. The installer also downloads yt-dlp from its
+GitHub releases and verifies its checksum.
+
+### Update
 
 ```bash
-sudo apt install ffmpeg curl build-essential libgtk-4-dev libadwaita-1-dev
-```
-
-```bash
+git pull
 ./kur.sh
 ```
 
-Betik yalnızca senin kullanıcına kurar. yt-dlp'yi GitHub sürümlerinden indirir ve özetini doğrular. YouTube'un bütün çözünürlükleri için Deno, Node.js veya Bun da kurulu olmalıdır. Kaldırmak için `./kaldir.sh`.
+### Uninstall
 
-## Bilinmesi gerekenler
+```bash
+./kaldir.sh
+```
 
-- Bir site bozulursa önce Ayarlar'dan indirme motorunu güncelle.
-- Giriş isteyen videolar için Ayarlar'dan bir tarayıcı seçebilirsin. O tarayıcının çerezleri okunur ve bağlantının sitesine gönderilir. Varsayılan olarak kapalıdır.
-- Kopya korumalı (DRM) ve canlı yayınlar indirilmez.
-- Yalnızca indirme hakkın olan içeriği indir; sitelerin kuralları ve telif hakkı geçerlidir.
+Your downloads, list and settings are kept.
 
-## Geliştirme
+## Good to know
+
+- **A site stopped working?** Update the download engine in Settings first.
+- **Videos that need a login:** you can choose a browser in Settings. Its cookies
+  are then read and sent to the link's site. This is off by default.
+- DRM-protected videos and live streams are not supported.
+- Files are saved to a `Heybe` folder inside your downloads folder. You can change
+  this in Settings.
+
+> [!IMPORTANT]
+> Only download content you have the right to download. Copyright law and each
+> site's terms apply.
+
+## Development
 
 ```bash
 cargo test
 ```
 
-Gerçek sitelerden indiren testler:
+These tests download from real sites:
 
 ```bash
 HEYBE_MOTOR=~/.local/share/heybe/yt-dlp cargo test --test gercek_siteler -- --ignored
 ```
 
----
+Interface texts live in `src/dil.rs`, with Turkish and English side by side. The
+code and its comments are in Turkish. Bug reports and pull requests are welcome in
+the [issue tracker](https://github.com/FarukSavur/heybe/issues).
 
-# Heybe (English)
+## License
 
-A video and audio downloader for Zorin OS and other GNOME desktops. It works with YouTube, Instagram, TikTok, X, Facebook and the other sites supported by yt-dlp. Written in Rust and GTK4, with a Turkish and English interface.
-
-- MP4 or MKV video in every available resolution, with approximate sizes
-- MP3, M4A, Opus or WAV audio
-- Several links, playlists and albums at once
-- Clips, embedded subtitles, sponsor segment removal
-- Fit to size: shrinks a video to 10, 16, 25, 50 or 100 MB
-- Pause, resume and retry; the list survives a restart
-
-Install the packages above, then run `./kur.sh`. Run `./kaldir.sh` to uninstall. For YouTube's full list of resolutions you also need Deno, Node.js or Bun. If a site stops working, update the engine in Settings. DRM-protected and live streams aren't supported. Only download content you have the right to download.
-
-## Lisans / License
-
-MIT
+[MIT](LICENSE)

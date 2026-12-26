@@ -138,8 +138,8 @@ metinler! {
     @islev
     n_baglanti(usize): |n| format!("{n} bağlantı"), |n| format!("{n} links");
     n_secili(usize, usize): |n, t| format!("{t} videodan {n} seçili"), |n, t| format!("{n} of {t} videos selected");
-    n_indir(usize): |n| format!("{n} videoyu indir"), |n| format!("Download {n} videos");
-    n_indir_ses(usize): |n| format!("{n} sesi indir"), |n| format!("Download {n} audio files");
+    n_indir(usize): |n| format!("{n} videoyu indir"), |n| format!("Download {n} {}", if n == 1 { "video" } else { "videos" });
+    n_indir_ses(usize): |n| format!("{n} sesi indir"), |n| format!("Download {n} audio {}", if n == 1 { "file" } else { "files" });
     kalan(String): |s| format!("{s} kaldı"), |s| format!("{s} left");
     hiz(String): |s| format!("{s}/sn"), |s| format!("{s}/s");
     kucultuluyor(u32): |y| format!("Küçültülüyor · %{y}"), |y| format!("Shrinking · {y}%");
@@ -261,6 +261,14 @@ mod testler {
         for (_, en) in CIFTLER {
             assert!(!en.contains(['ı', 'ğ', 'ş', 'İ', 'ç', 'ö', 'ü']), "{en}");
         }
+    }
+
+    #[test]
+    fn ingilizce_tekil_ve_cogul() {
+        assert_eq!((INGILIZCE.n_indir)(1), "Download 1 video");
+        assert_eq!((INGILIZCE.n_indir)(3), "Download 3 videos");
+        assert_eq!((INGILIZCE.n_indir_ses)(1), "Download 1 audio file");
+        assert_eq!((INGILIZCE.n_indir_ses)(0), "Download 0 audio files");
     }
 
     #[test]

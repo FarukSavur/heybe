@@ -1,0 +1,22 @@
+.kucuk-resim {
+  border-radius: 8px;
+  background: alpha(currentColor, 0.08);
+}
+
+.hazirlik {
+  padding: 16px;
+}
+
+button.ince {
+  min-height: 24px;
+  padding: 2px 10px;
+  margin-left: -10px;
+}
+
+.pano-onerisi {
+  padding: 4px 6px 4px 14px;
+}
+
+.birak-hedefi {
+  background: alpha(@accent_bg_color, 0.12);
+}

@@ -42,6 +42,11 @@ YouTube, Instagram, TikTok, X, Facebook ve
 
 ## Kurulum
 
+**Kolay yol:** [Farika](https://github.com/FarukSavur/farika)'yı kur, Heybe kartındaki *Kur* düğmesine
+tıkla. Güncellemeleri de o yapar, derleme gerekmez.
+
+### Kaynaktan derleme
+
 1. Paketleri kur:
 
    ```bash

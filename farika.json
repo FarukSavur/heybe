@@ -1,0 +1,45 @@
+{
+  "kimlik": "heybe",
+  "ad": "Heybe",
+  "surum": "0.1.0",
+  "program": "heybe",
+  "uygulama_kimligi": "io.heybe.Heybe",
+  "renk": ["#f27052", "#b8322a"],
+  "ozet": {
+    "tr": "YouTube, Instagram, TikTok ve yüzlerce siteden video ve ses indirir.",
+    "en": "Downloads video and audio from YouTube, Instagram, TikTok and hundreds of other sites."
+  },
+  "aciklama": {
+    "tr": "Bağlantıyı yapıştır, kaliteyi seç, indir. Heybe videoları MP4 veya MKV, sesleri MP3, M4A, Opus veya WAV olarak kaydeder.",
+    "en": "Paste a link, pick a quality, download. Heybe saves video as MP4 or MKV and audio as MP3, M4A, Opus or WAV."
+  },
+  "ozellikler": {
+    "tr": [
+      "Birden çok bağlantıyı, oynatma listesini ve albümü birlikte indirir.",
+      "Videonun yalnızca istediğin bölümünü alır.",
+      "Paylaşman için videoyu 10–100 MB arasında bir boyuta sığdırır.",
+      "Altyazıyı videoya ekler, YouTube'daki reklam bölümlerini çıkarabilir.",
+      "İndirmeyi durdurup sonra kaldığı yerden sürdürür."
+    ],
+    "en": [
+      "Downloads several links, playlists and albums at once.",
+      "Saves only the part of the video you want.",
+      "Shrinks a video to a size between 10 and 100 MB for sharing.",
+      "Embeds subtitles and can remove sponsor segments from YouTube videos.",
+      "Pauses a download and resumes it where it left off."
+    ]
+  },
+  "yenilikler": {
+    "tr": ["Farika ile tek tıkla kurulur ve güncellenir.", "Türkçe ve İngilizce arayüz."],
+    "en": ["Installs and updates in one click with Farika.", "Turkish and English interface."]
+  },
+  "ekran": { "tr": "docs/ekran.png", "en": "docs/ekran-en.png" },
+  "acikken": {
+    "tr": "Süren indirmelerin etkilenmez. Yeni sürüm, Heybe'yi kapatıp yeniden açtığında çalışır.",
+    "en": "Running downloads aren't affected. The new version starts after you close and reopen Heybe."
+  },
+  "gerekler": [
+    { "komut": "ffmpeg", "apt": "ffmpeg", "dnf": "ffmpeg-free", "pacman": "ffmpeg", "zypper": "ffmpeg" },
+    { "komut": "curl", "apt": "curl", "dnf": "curl", "pacman": "curl", "zypper": "curl" }
+  ]
+}

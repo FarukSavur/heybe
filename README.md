@@ -43,6 +43,11 @@ by [yt-dlp](https://github.com/yt-dlp/yt-dlp). *Heybe* is Turkish for "saddlebag
 
 ## Install
 
+**The easy way:** install [Farika](https://github.com/FarukSavur/farika), then click *Install*
+next to Heybe. It also keeps Heybe up to date. No compiling needed.
+
+### Build from source
+
 1. Install the packages:
 
    ```bash

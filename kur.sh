@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Heybe'yi derler ve yalnızca bu kullanıcı için kurar. Yeniden çalıştırmak güvenlidir.
+# Heybe'yi yalnızca bu kullanıcı için kurar. Yeniden çalıştırmak güvenlidir.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
@@ -43,10 +43,17 @@ if [ ! -x "$motor" ]; then
     install -D -m 755 "$gecici/$dosya" "$motor"
 fi
 
-ileti "Derleniyor…" "Building…"
-cargo build --release --locked
+surum="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)"
+# Hazır paketten kurulurken derleme yapılmaz.
+if [ -x hazir/heybe ]; then
+    kaynak=hazir/heybe
+else
+    ileti "Derleniyor…" "Building…"
+    cargo build --release --locked
+    kaynak=target/release/heybe
+fi
 
-install -D -m 755 target/release/heybe "$program"
+install -D -m 755 "$kaynak" "$program"
 install -D -m 644 simge/io.heybe.Heybe.svg "$veri/icons/hicolor/scalable/apps/io.heybe.Heybe.svg"
 # Masaüstü, klasörün tarihi değişince ikonları yeniden okur.
 touch "$veri/icons/hicolor"
@@ -66,6 +73,7 @@ Categories=AudioVideo;GTK;
 Keywords=video;download;youtube;instagram;tiktok;mp3;mp4;
 Keywords[tr]=video;indir;youtube;instagram;tiktok;mp3;mp4;
 StartupWMClass=io.heybe.Heybe
+X-Farika-Version=$surum
 MASAUSTU
 
 ileti "Kuruldu. Uygulama menüsünden Heybe'yi aç." "Installed. Open Heybe from the app menu."

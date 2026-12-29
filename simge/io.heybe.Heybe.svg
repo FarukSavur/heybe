@@ -1,23 +1,75 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Heybe</title>
   <defs>
-    <linearGradient id="kumas" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e2553d"/>
-      <stop offset="1" stop-color="#b8322a"/>
+    <linearGradient id="kumas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0654a"/>
+      <stop offset="1" stop-color="#b8282f"/>
     </linearGradient>
-    <linearGradient id="kapak" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f27052"/>
-      <stop offset="1" stop-color="#d94a35"/>
+    <linearGradient id="altin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd76a"/>
+      <stop offset="1" stop-color="#ffa62b"/>
+    </linearGradient>
+    <linearGradient id="yastik" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffe9cc"/>
+    </linearGradient>
+    <linearGradient id="video" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3fb8c9"/>
+      <stop offset="1" stop-color="#17768f"/>
+    </linearGradient>
+    <linearGradient id="kumas-ters" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0654a"/>
+      <stop offset="1" stop-color="#b8282f"/>
     </linearGradient>
   </defs>
-  <!-- askı -->
-  <path d="M34 50C34 4 94 4 94 50" fill="none" stroke="#7c1f22" stroke-width="8" stroke-linecap="round"/>
-  <!-- gövde -->
-  <path d="M22 42h84a8 8 0 0 1 8 8l4 52a14 14 0 0 1-14 15H24a14 14 0 0 1-14-15l4-52a8 8 0 0 1 8-8z" fill="url(#kumas)"/>
-  <!-- kilim şeridi -->
-  <path d="M11.300 90H116.700L118 104H10z" fill="#7c1f22"/>
-  <path d="M12 97l7-6 7 6-7 6zM30 97l7-6 7 6-7 6zM48 97l7-6 7 6-7 6zM66 97l7-6 7 6-7 6zM84 97l7-6 7 6-7 6zM102 97l7-6 7 6-7 6z" fill="#ffd166"/>
-  <!-- ağız -->
-  <path d="M22 42h84a8 8 0 0 1 8 8v4H14v-4a8 8 0 0 1 8-8z" fill="url(#kapak)"/>
-  <!-- inen ok -->
-  <path d="M56 24h16v30h15L64 82 41 54h15z" fill="#fff8ec" stroke="#7c1f22" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Kulaklık biçiminde heybe: omuz kemeri baş bandı, iki göz dışa dönük yastık -->
+  <path d="M18 70V54C18 -5 110 -5 110 54V70" fill="none" stroke="#7a1a20" stroke-width="13" transform="translate(0 4)"/>
+  <path d="M18 70V54C18 -5 110 -5 110 54V70" fill="none" stroke="url(#kumas)" stroke-width="13"/>
+  <path d="M36 19Q64 2 92 19" fill="none" stroke="#ffcf5c" stroke-width="5" stroke-dasharray="6 7"/>
+  <rect x="49" y="63" width="12" height="47" rx="8.5" fill="#c9a27a"/>
+  <rect x="49" y="60" width="12" height="47" rx="8.5" fill="url(#yastik)"/>
+  <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#7a1a20" transform="translate(6 -3)"/>
+  <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#7a1a20" transform="translate(4 -0.7)"/>
+  <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#7a1a20" transform="translate(2 1.7)"/>
+  <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#7a1a20" transform="translate(0 4)"/>
+  <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#8f1f26" transform="translate(6 -7)"/>
+  <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#8f1f26" transform="translate(4 -4.7)"/>
+  <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#8f1f26" transform="translate(2 -2.3)"/>
+  <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#8f1f26" transform="translate(0 0)"/>
+  <path d="M46 65L52 58L10 62L4 69Z" fill="#3d070c" stroke="#fff4e2" stroke-width="6" stroke-linejoin="round"/>
+  <g transform="translate(128 0) scale(-1 1)">
+    <rect x="49" y="63" width="12" height="47" rx="8.5" fill="#c9a27a"/>
+    <rect x="49" y="60" width="12" height="47" rx="8.5" fill="url(#yastik)"/>
+    <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#7a1a20" transform="translate(6 -3)"/>
+    <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#7a1a20" transform="translate(4 -0.7)"/>
+    <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#7a1a20" transform="translate(2 1.7)"/>
+    <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#7a1a20" transform="translate(0 4)"/>
+    <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#8f1f26" transform="translate(6 -7)"/>
+    <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#8f1f26" transform="translate(4 -4.7)"/>
+    <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#8f1f26" transform="translate(2 -2.3)"/>
+    <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="#8f1f26" transform="translate(0 0)"/>
+    <path d="M46 65L52 58L10 62L4 69Z" fill="#3d070c" stroke="#fff4e2" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(-5 30 48)">
+    <rect x="10" y="33" width="32" height="35" rx="7" fill="#0f5468"/>
+    <rect x="10" y="30" width="32" height="38" rx="7" fill="url(#video)"/>
+    <path d="M20.375 38.5L33.5 46L20.375 53.5Z" fill="#ffffff" stroke="#ffffff" stroke-width="3.375" stroke-linejoin="round"/>
+  </g>
+  <circle cx="98" cy="52" r="19.5" fill="#c47a12"/>
+  <circle cx="98" cy="49" r="19.5" fill="url(#altin)"/>
+  <g transform="translate(95.5 46) scale(0.9)" fill="#7a1a20">
+    <ellipse cx="-6" cy="9" rx="5.5" ry="4.5"/>
+    <ellipse cx="8" cy="6" rx="5.5" ry="4.5"/>
+    <path d="M-4 9V-8L13.5 -12V6H9.5V-4L0 -2V9Z"/>
+  </g>
+  <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="url(#kumas)" transform="translate(0 0)"/>
+  <path d="M52 59L46 66L4 70" fill="none" stroke="#fff4e2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 93L24.5 81L35 93.5L24.5 106Z" fill="url(#altin)"/>
+  <path d="M20.95 93L24.5 87.875L29.5 93.5L24.5 99.125Z" fill="#b8282f"/>
+  <g transform="translate(128 0) scale(-1 1)">
+    <path d="M46 66Q46 65 45 65.1L5 68.9Q4 69 4 70L4 95Q4 110 18.7 112.8L26.4 114.3Q46 118 46 98Z" fill="url(#kumas-ters)" transform="translate(0 0)"/>
+    <path d="M52 59L46 66L4 70" fill="none" stroke="#fff4e2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 93L24.5 81L35 93.5L24.5 106Z" fill="url(#altin)"/>
+    <path d="M20.95 93L24.5 87.875L29.5 93.5L24.5 99.125Z" fill="#b8282f"/>
+  </g>
 </svg>

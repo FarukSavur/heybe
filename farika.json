@@ -1,7 +1,7 @@
 {
   "kimlik": "heybe",
   "ad": "Heybe",
-  "surum": "0.1.0",
+  "surum": "0.1.1",
   "program": "heybe",
   "uygulama_kimligi": "io.heybe.Heybe",
   "renk": ["#f27052", "#b8322a"],
@@ -30,8 +30,8 @@
     ]
   },
   "yenilikler": {
-    "tr": ["Farika ile tek tıkla kurulur ve güncellenir.", "Türkçe ve İngilizce arayüz."],
-    "en": ["Installs and updates in one click with Farika.", "Turkish and English interface."]
+    "tr": ["Yeni simge: kulaklık biçiminde heybe."],
+    "en": ["New icon: a saddlebag shaped like headphones."]
   },
   "ekran": { "tr": "docs/ekran.png", "en": "docs/ekran-en.png" },
   "acikken": {

@@ -1,6 +1,6 @@
 [package]
 name = "heybe"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Birçok platformdan video ve ses indirici"
 license = "MIT"

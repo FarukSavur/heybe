@@ -5,7 +5,7 @@ use std::os::unix::process::CommandExt;
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[derive(Default)]
 struct Ic {
@@ -26,6 +26,18 @@ impl Iptal {
 
     pub fn edildi(&self) -> bool {
         self.kilit().iptal
+    }
+
+    /// Verilen süre kadar bekler; iptal edilirse hemen döner.
+    pub fn bekle(&self, sure: Duration) {
+        let son = Instant::now() + sure;
+        while !self.edildi() {
+            let kalan = son.saturating_duration_since(Instant::now());
+            if kalan.is_zero() {
+                break;
+            }
+            thread::sleep(kalan.min(Duration::from_millis(50)));
+        }
     }
 
     /// Süreci nazikçe durdurur; üç saniyede kapanmazsa zorlar.
@@ -130,7 +142,6 @@ pub fn calistir(
 #[cfg(test)]
 mod testler {
     use super::*;
-    use std::time::Instant;
 
     fn kabuk(betik: &str) -> Command {
         let mut k = Command::new("sh");
@@ -163,6 +174,19 @@ mod testler {
         .unwrap();
         assert!(!s.basarili);
         assert!(bas.elapsed() < Duration::from_secs(3));
+    }
+
+    #[test]
+    fn bekleme_iptalde_kesilir() {
+        let iptal = Iptal::default();
+        let kopya = iptal.clone();
+        thread::spawn(move || {
+            thread::sleep(Duration::from_millis(20));
+            kopya.et()
+        });
+        let bas = Instant::now();
+        iptal.bekle(Duration::from_secs(10));
+        assert!(bas.elapsed() < Duration::from_secs(2));
     }
 
     #[test]

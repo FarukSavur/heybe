@@ -15,7 +15,20 @@ pub enum HataTuru {
     Disk,
     CokUzun,
     MotorYok,
+    /// Site isteği geri çevirdi; aynı istek az sonra çoğu kez geçer.
+    SiteHatasi,
+    /// Site bu ağdan çok istek aldığını söylüyor; hemen denemek işi uzatır.
+    CokIstek,
+    /// Motor sitenin yeni hâlini okuyamıyor.
+    MotorEski,
     Diger,
+}
+
+impl HataTuru {
+    /// Hiçbir şey değişmeden az sonra geçebilecek hata mı?
+    pub fn gecici(self) -> bool {
+        matches!(self, Self::Ag | Self::SiteHatasi)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -94,6 +107,23 @@ const KALIPLAR: &[(HataTuru, &[&str])] = &[
             "network is unreachable",
             "connection refused",
             "connection reset",
+            "connection aborted",
+            "remote end closed",
+            "unexpected_eof",
+            "incompleteread",
+            "more expected",
+        ],
+    ),
+    (
+        HataTuru::CokIstek,
+        &["http error 429", "too many requests", "rate-limited"],
+    ),
+    (
+        HataTuru::SiteHatasi,
+        &[
+            "http error 403",
+            "http error 5",
+            "did not get any data blocks",
         ],
     ),
     (
@@ -107,6 +137,10 @@ const KALIPLAR: &[(HataTuru, &[&str])] = &[
             "http error 410",
             "terminated",
         ],
+    ),
+    (
+        HataTuru::MotorEski,
+        &["unable to extract", "please report this issue"],
     ),
 ];
 
@@ -158,10 +192,41 @@ mod testler {
                 "ERROR: x: Unable to download webpage: Failed to resolve 'a.b' (caused by)",
                 HataTuru::Ag,
             ),
+            (
+                "ERROR: unable to download video data: HTTP Error 403: Forbidden",
+                HataTuru::SiteHatasi,
+            ),
+            (
+                "ERROR: x: HTTP Error 503: Service Unavailable",
+                HataTuru::SiteHatasi,
+            ),
+            (
+                "ERROR: x: HTTP Error 429: Too Many Requests",
+                HataTuru::CokIstek,
+            ),
+            (
+                "ERROR: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+                HataTuru::Ag,
+            ),
+            (
+                "ERROR: [x] 1: Unable to extract title; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues . Confirm you are on the latest version using  yt-dlp -U",
+                HataTuru::MotorEski,
+            ),
             ("ERROR: bambaşka", HataTuru::Diger),
         ];
         for (ileti, tur) in ornekler {
             assert_eq!(siniflandir(ileti).tur, tur, "{ileti}");
+        }
+    }
+
+    #[test]
+    fn yalnizca_kendiliginden_gecebilecek_hatalar_gecicidir() {
+        use HataTuru::*;
+        assert!(SiteHatasi.gecici() && Ag.gecici());
+        for tur in [
+            GirisGerek, Engelli, Bulunamadi, VideoYok, Korumali, Disk, CokIstek, MotorEski, Diger,
+        ] {
+            assert!(!tur.gecici(), "{tur:?}");
         }
     }
 

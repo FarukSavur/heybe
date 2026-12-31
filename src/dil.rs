@@ -183,9 +183,21 @@ impl Metinler {
                 "The video is too long for this size. Choose a larger limit or download a clip.",
             ),
             MotorYok => (self.motor_eksik, self.motor_eksik),
+            SiteHatasi => (
+                "Site indirmeyi geri çevirdi. Biraz sonra yeniden dene.",
+                "The site refused the download. Try again in a little while.",
+            ),
+            CokIstek => (
+                "Site bu ağdan çok istek almış. Bir süre bekleyip yeniden dene.",
+                "The site got too many requests from your network. Wait a while, then try again.",
+            ),
+            MotorEski => (
+                "Site değişmiş görünüyor. Ayarlar’dan motoru güncellemeyi dene.",
+                "The site seems to have changed. Try updating the engine in Settings.",
+            ),
             Diger => (
-                "İndirilemedi. Ayarlar’dan motoru güncellemeyi dene.",
-                "Couldn’t download it. Try updating the engine in Settings.",
+                "Beklenmeyen bir sorun çıktı, indirilemedi.",
+                "Something unexpected went wrong. It wasn’t downloaded.",
             ),
         };
         if std::ptr::eq(self, &INGILIZCE) {
@@ -269,6 +281,15 @@ mod testler {
         assert_eq!((INGILIZCE.n_indir)(3), "Download 3 videos");
         assert_eq!((INGILIZCE.n_indir_ses)(1), "Download 1 audio file");
         assert_eq!((INGILIZCE.n_indir_ses)(0), "Download 0 audio files");
+    }
+
+    #[test]
+    fn motor_guncellemesi_yalnizca_ise_yarayacaksa_onerilir() {
+        assert!(TURKCE.hata(HataTuru::MotorEski).contains("güncelle"));
+        for tur in [HataTuru::Diger, HataTuru::SiteHatasi, HataTuru::Ag] {
+            assert!(!TURKCE.hata(tur).contains("motor"), "{tur:?}");
+            assert!(!INGILIZCE.hata(tur).contains("engine"), "{tur:?}");
+        }
     }
 
     #[test]

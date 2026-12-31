@@ -277,6 +277,10 @@ impl Kuyruk {
                 self.ilerleme.borrow_mut().insert(id, i);
                 self.duyur(Olay::Ilerledi(id));
             }
+            Haber::YenidenDeneniyor => {
+                self.ilerleme.borrow_mut().remove(&id);
+                self.duyur(Olay::Degisti(id));
+            }
             Haber::Kaynak(baslik, kalite) => {
                 if let Some(is) = self.defter.borrow_mut().bul_mut(id) {
                     is.baslik = baslik;

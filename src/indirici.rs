@@ -6,16 +6,31 @@ use crate::ilerleme::{Ilerleme, SABLONLAR, Toplayici};
 use crate::secenek::Tur;
 use crate::surec::{self, Iptal};
 use crate::{baglanti, bilgi, kucult, motor};
+use std::cell::RefCell;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::Duration;
 
 pub enum Haber {
     Ilerleme(Ilerleme),
     /// Motorun bildirdiği gerçek başlık ve çözünürlük.
     Kaynak(String, Option<u32>),
+    /// Geçici bir hata oldu; kısa bir aradan sonra baştan denenecek.
+    YenidenDeneniyor,
 }
+
+/// Geçici hatadan sonraki aralar. Sayısı, ek deneme sayısıdır.
+const BEKLEMELER: [Duration; 3] = if cfg!(test) {
+    [Duration::from_millis(1); 3]
+} else {
+    [
+        Duration::from_secs(2),
+        Duration::from_secs(5),
+        Duration::from_secs(10),
+    ]
+};
 
 /// Motorun davranışını etkileyen genel ayarlar.
 #[derive(Debug, Clone, Default)]
@@ -43,6 +58,35 @@ fn hazirla(ortam: &Ortam, is: &Is, gecici: &Path) -> Command {
     k
 }
 
+/// Motoru çalıştırır; geçici hatada aralarla baştan dener. İptalde None döner.
+/// `satir` her denemede sıfırdan kurulan `T`'yi doldurur.
+fn denemeli<T: Default>(
+    iptal: &Iptal,
+    komut: impl Fn() -> Command,
+    mut satir: impl FnMut(&mut T, &str),
+    mut yeniden: impl FnMut(),
+) -> Result<Option<(T, String)>, Hata> {
+    let mut aralar = BEKLEMELER.into_iter();
+    loop {
+        let mut t = T::default();
+        let s = surec::calistir(komut(), iptal, |x| satir(&mut t, x))?;
+        if iptal.edildi() {
+            return Ok(None);
+        }
+        if s.basarili {
+            return Ok(Some((t, s.hata_ciktisi)));
+        }
+        let h = hata::siniflandir(&s.hata_ciktisi);
+        match aralar.next() {
+            Some(ara) if h.tur.gecici() => {
+                yeniden();
+                iptal.bekle(ara);
+            }
+            _ => return Err(h),
+        }
+    }
+}
+
 /// İşi indirir. İptalde None döner; yarım dosyalar sürdürmek için kalır.
 pub fn indir(
     is: &Is,
@@ -53,26 +97,31 @@ pub fn indir(
     let gecici = is.gecici_klasor();
     fs::create_dir_all(&gecici)?;
 
-    let mut t = Toplayici::default();
-    let s = surec::calistir(hazirla(ortam, is, &gecici), iptal, |satir| {
-        let baslik_vardi = t.baslik.is_some();
-        if t.satir(satir) {
-            match &t.baslik {
-                Some(b) if !baslik_vardi => haber(Haber::Kaynak(b.clone(), t.kalite)),
-                _ => haber(Haber::Ilerleme(t.son.clone())),
+    // İki bildirim de aynı alıcıya gider.
+    let haber = RefCell::new(&mut haber);
+    let sonuc = denemeli(
+        iptal,
+        || hazirla(ortam, is, &gecici),
+        |t: &mut Toplayici, satir| {
+            let baslik_vardi = t.baslik.is_some();
+            if t.satir(satir) {
+                let h = match &t.baslik {
+                    Some(b) if !baslik_vardi => Haber::Kaynak(b.clone(), t.kalite),
+                    _ => Haber::Ilerleme(t.son.clone()),
+                };
+                (haber.borrow_mut())(h);
             }
-        }
-    })?;
-    if iptal.edildi() {
+        },
+        || (haber.borrow_mut())(Haber::YenidenDeneniyor),
+    )?;
+    let Some((t, hata_ciktisi)) = sonuc else {
         return Ok(None);
-    }
-    if !s.basarili {
-        return Err(hata::siniflandir(&s.hata_ciktisi));
-    }
+    };
+    let haber = haber.into_inner();
     let mut dosya = t
         .dosya
         .filter(|d| d.starts_with(&gecici) && d.is_file())
-        .ok_or_else(|| Hata::yeni(HataTuru::VideoYok, s.hata_ciktisi.trim()))?;
+        .ok_or_else(|| Hata::yeni(HataTuru::VideoYok, hata_ciktisi.trim()))?;
 
     if let (Tur::Video, Some(mb)) = (is.secenek.tur, is.secenek.sigdir_mb) {
         let kucuk = kucult::sigdir(&dosya, mb, &gecici, iptal, |oran| {
@@ -131,26 +180,29 @@ pub fn temizle(is: &Is) {
 
 /// Bağlantının bilgisini getirir. İptalde None döner.
 pub fn bilgi_getir(url: &str, ortam: &Ortam, iptal: &Iptal) -> Result<Option<bilgi::Bilgi>, Hata> {
-    let mut k = motor::komut(&ortam.motor, ortam.tarayici.as_deref());
-    // Sonu olmayan listelere karşı üst sınır.
-    k.args([
-        "-J",
-        "--flat-playlist",
-        "--no-playlist",
-        "-I",
-        "1:500",
-        "--",
-        url,
-    ]);
-    let mut json = String::new();
-    let s = surec::calistir(k, iptal, |satir| json.push_str(satir))?;
-    if iptal.edildi() {
-        return Ok(None);
+    let komut = || {
+        let mut k = motor::komut(&ortam.motor, ortam.tarayici.as_deref());
+        // Sonu olmayan listelere karşı üst sınır.
+        k.args([
+            "-J",
+            "--flat-playlist",
+            "--no-playlist",
+            "-I",
+            "1:500",
+            "--",
+            url,
+        ]);
+        k
+    };
+    match denemeli(
+        iptal,
+        komut,
+        |j: &mut String, satir| j.push_str(satir),
+        || {},
+    )? {
+        Some((json, _)) => bilgi::coz(&json, url).map(Some),
+        None => Ok(None),
     }
-    if !s.basarili {
-        return Err(hata::siniflandir(&s.hata_ciktisi));
-    }
-    bilgi::coz(&json, url).map(Some)
 }
 
 /// Küçük resmi indirip PNG'ye çevirir. ffmpeg her biçimi açtığı için kullanılır.
@@ -263,6 +315,75 @@ echo "@D|$k/Gerçek ad.mp4"
         let (is, ortam) = sahte(k.path(), "echo 'ERROR: Video unavailable' >&2; exit 1");
         let h = indir(&is, &ortam, &Iptal::default(), |_| {}).unwrap_err();
         assert_eq!(h.tur, HataTuru::Bulunamadi);
+    }
+
+    /// İlk `kac` çağrıda verilen hatayla çıkan, sonra indiren motor.
+    fn aksayan(k: &Path, kac: u32, ileti: &str) -> (Is, Ortam) {
+        let sayac = k.join("sayac").display().to_string();
+        sahte(
+            k,
+            &format!(
+                "echo x >> '{sayac}'\nif [ $(wc -l < '{sayac}') -le {kac} ]; then echo '{ileti}' >&2; exit 1; fi\n{INDIR}"
+            ),
+        )
+    }
+
+    fn cagri_sayisi(k: &Path) -> usize {
+        fs::read_to_string(k.join("sayac")).unwrap().lines().count()
+    }
+
+    const YASAK: &str = "ERROR: unable to download video data: HTTP Error 403: Forbidden";
+
+    #[test]
+    fn gecici_hata_kendiliginden_yeniden_denenir() {
+        let k = tempfile::tempdir().unwrap();
+        let (is, ortam) = aksayan(k.path(), 2, YASAK);
+        fs::create_dir_all(&is.klasor).unwrap();
+        let sonuc = indir(&is, &ortam, &Iptal::default(), |_| {});
+        assert!(sonuc.unwrap().is_some());
+        assert_eq!(cagri_sayisi(k.path()), 3);
+    }
+
+    #[test]
+    fn gecmeyen_gecici_hatada_sonunda_birakilir() {
+        let k = tempfile::tempdir().unwrap();
+        let (is, ortam) = aksayan(k.path(), 99, YASAK);
+        let h = indir(&is, &ortam, &Iptal::default(), |_| {}).unwrap_err();
+        assert_eq!(h.tur, HataTuru::SiteHatasi);
+        assert_eq!(cagri_sayisi(k.path()), 1 + BEKLEMELER.len());
+    }
+
+    #[test]
+    fn kalici_hata_yeniden_denenmez() {
+        for ileti in ["ERROR: Private video", "ERROR: Video unavailable"] {
+            let k = tempfile::tempdir().unwrap();
+            let (is, ortam) = aksayan(k.path(), 99, ileti);
+            assert!(indir(&is, &ortam, &Iptal::default(), |_| {}).is_err());
+            assert_eq!(cagri_sayisi(k.path()), 1, "{ileti}");
+        }
+    }
+
+    #[test]
+    fn beklerken_durdurulan_is_yeniden_baslamaz() {
+        let k = tempfile::tempdir().unwrap();
+        let (is, ortam) = aksayan(k.path(), 99, YASAK);
+        let iptal = Iptal::default();
+        let sonuc = indir(&is, &ortam, &iptal, |h| {
+            if matches!(h, Haber::YenidenDeneniyor) {
+                iptal.et()
+            }
+        });
+        assert!(sonuc.unwrap().is_none());
+        assert_eq!(cagri_sayisi(k.path()), 1);
+    }
+
+    #[test]
+    fn bilgi_de_yeniden_denenir() {
+        let k = tempfile::tempdir().unwrap();
+        let (is, ortam) = aksayan(k.path(), 99, "ERROR: a: Connection reset by peer");
+        let h = bilgi_getir(&is.url, &ortam, &Iptal::default()).unwrap_err();
+        assert_eq!(h.tur, HataTuru::Ag);
+        assert_eq!(cagri_sayisi(k.path()), 1 + BEKLEMELER.len());
     }
 
     #[test]

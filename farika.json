@@ -1,7 +1,7 @@
 {
   "kimlik": "heybe",
   "ad": "Heybe",
-  "surum": "0.1.1",
+  "surum": "0.1.2",
   "program": "heybe",
   "uygulama_kimligi": "io.heybe.Heybe",
   "renk": ["#f27052", "#b8322a"],
@@ -30,8 +30,16 @@
     ]
   },
   "yenilikler": {
-    "tr": ["Yeni simge: kulaklık biçiminde heybe."],
-    "en": ["New icon: a saddlebag shaped like headphones."]
+    "tr": [
+      "YouTube indirmelerinin ara sıra hata vermesi düzeldi.",
+      "Geçici hatalarda Heybe kendisi yeniden dener.",
+      "Hata yazıları artık gerçek nedeni söyler."
+    ],
+    "en": [
+      "Fixed YouTube downloads failing now and then.",
+      "Heybe now retries temporary errors on its own.",
+      "Error messages now tell you the actual cause."
+    ]
   },
   "ekran": { "tr": "docs/ekran.png", "en": "docs/ekran-en.png" },
   "acikken": {
